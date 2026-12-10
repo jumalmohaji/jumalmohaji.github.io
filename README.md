@@ -1,6 +1,9 @@
-# 주말머하지 · 이번 주 갈 곳
+# 주말머하지 · 아이랑 갈 곳·클래스 모음
 
-베이에 아이를 둔 가족을 위한 이번 주 행사 목록 페이지 (인스타그램 @jumalmohaji.bay 프로필 링크).
-https://jumalmohaji.github.io
+https://jumalmohaji.github.io — 인스타 @jumalmohaji.bay 프로필 링크 페이지.
 
-매주 월요일 `index.html`을 새 주 목록으로 교체합니다.
+- `index.html`: 행사·도서관·1일 클래스·정기 클래스를 카테고리·날짜·지역별로 보는 페이지 (지난 곳은 '지난 곳도 보기')
+- `data/all_items.json`: 지금까지 소개한 모든 곳(월 이번 주 전체 · 수 도서관 · 목 1일 클래스 · 금 무료/유료 · 특집). 게시물마다 더해짐
+- `data/events.json`: 페이지가 쓰는 데이터(같은 내용 + 날짜·핀 번호)
+
+PC 원본: `D:\주말머하지\05_자동화\build_page.py` · `05_자동화\링크페이지\모든정보.json`
