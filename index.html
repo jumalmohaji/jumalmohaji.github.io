@@ -160,6 +160,10 @@ footer p { margin: 0; }
 .cats.two button { border-left: 1.5px solid var(--ink); border-top: 1.5px solid var(--ink); }
 .cats.two button:nth-child(4n+1) { border-left: 0; }
 .cats.two button:nth-child(-n+4) { border-top: 0; }
+/* 마지막 줄이 4칸보다 적으면 마지막 칸을 늘려 빈칸 없이 채움 */
+.cats.two button:last-child:nth-child(4n+1) { grid-column: span 4; }
+.cats.two button:last-child:nth-child(4n+2) { grid-column: span 3; }
+.cats.two button:last-child:nth-child(4n+3) { grid-column: span 2; }
 .maphead span { word-break: keep-all; }
 .day.plc .dnum { font-size: 30px; }
 .bay .pin polygon { stroke-width: 1.8; }
