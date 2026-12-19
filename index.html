@@ -309,6 +309,9 @@ function tagHtml(e) {
   return '';
 }
 
+// 오른쪽 위 글은 행사 날짜가 아니라 인스타에 소개한 날 — '12/10 목 #01' → '12/10 인스타 소개' (12/19 준기: 지난 행사로 헷갈림)
+const srcLabel = l => (l || '').replace(/^(\d+\/\d+) [월화수목금토일] #\d+$/, '$1 인스타 소개').replace(/^(\d+\/\d+) (스레드|릴스)$/, '$1 $2 소개');
+
 function card(e) {
   const [rname, rc] = REG[e.region] || ANYWHERE;
   const sep = '<span class="sep">·</span>';
@@ -320,7 +323,7 @@ function card(e) {
   return `<li class="ev" id="${e.id}">
     <span class="no${isPlace(e) ? ' dm' : isPark(e) ? ' hx' : isLights(e) ? ' xm' : cls ? ' sq' : ''}${anywhere ? ' st' : ''}" style="--rc:${rc}" aria-label="${e.pin ? '지도 ' + e.pin + '번' : e.badge ? '지도 밖' : anywhere ? '여러 매장' : '지난 곳'}">${e.pin || e.badge || (anywhere ? '매장' : '·')}</span>
     <div class="evb">
-      <p class="where"><span>${rname} · ${esc(e.area)}${tagHtml(e)}</span><span class="src">${esc(e.label)}</span></p>
+      <p class="where"><span>${rname} · ${esc(e.area)}${tagHtml(e)}</span><span class="src">${esc(srcLabel(e.label))}</span></p>
       <h3>${esc(e.title)}</h3>
       <p class="en">${esc(e.en)}</p>
       ${when}<p class="meta">${esc(e.when)}${sep}${esc(e.venue)}</p>
