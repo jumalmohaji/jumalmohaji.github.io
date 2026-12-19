@@ -156,7 +156,10 @@ footer p { margin: 0; }
 .tag.prk { background: #D4F2C4; }
 .day.prk .dnum { font-size: 30px; }
 /* 카테고리 칸이 7개 이상이면 4칸씩 두 줄(360px 폰에서 글자 겹침 방지) */
-.cats.two { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cats.two { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+.cats button { justify-content: center; white-space: nowrap; min-height: 50px; }
+.cats.two button { font-size: 12.5px; letter-spacing: -0.03em; padding: 6px 1px; }
+.subhead { margin: 10px 0 0 42px; padding-top: 10px; border-top: 1.5px dashed var(--rule); font: 800 13px var(--body); color: var(--mute); }
 .cats.two button { border-left: 1.5px solid var(--ink); border-top: 1.5px solid var(--ink); }
 .cats.two button:nth-child(4n+1) { border-left: 0; }
 .cats.two button:nth-child(-n+4) { border-top: 0; }
@@ -282,8 +285,8 @@ function inCat(e, c) { return c === 'all' ? !isLights(e) : e.cat === c; }   // �
 function matches(e) {
   if (!inCat(e, state.cat)) return false;
   if (isPast(e) && !state.past) return false;
-  if (state.day === 'today' && !(isAlways(e) || isLights(e) || e.days.includes(today))) return false;
-  if (state.day !== 'all' && state.day !== 'today' && !(isAlways(e) || isLights(e) || e.days.includes(state.day))) return false;
+  const dsel = state.day === 'today' ? today : state.day;   // 12/19 준기: '오늘'을 누르면 오늘 날짜 행사만
+  if (state.day !== 'all' && state.cat !== 'lights' && !e.days.includes(dsel)) return false;
   if (state.free && !e.free) return false;
   if (state.region !== 'all' && e.region !== state.region && e.region !== 'all') return false;
   return true;
@@ -348,7 +351,11 @@ function render() {
   let html = '';
   [...groups.keys()].sort().forEach(k => {
     const list = groups.get(k);
-    html += `<section class="day">${dayHead(k, list.length)}<ol class="evs">${list.map(card).join('')}</ol></section>`;
+    if (state.day !== 'all') {
+      const short = list.filter(e => e.days.length <= 3), long = list.filter(e => e.days.length > 3);
+      html += `<section class="day">${dayHead(k, list.length)}<ol class="evs">${short.map(card).join('')}</ol>`
+        + (long.length ? `<div class="subhead">몇 주씩 하는 곳 · 이날도 열림 ${long.length}곳</div><ol class="evs">${long.map(card).join('')}</ol>` : '') + `</section>`;
+    } else html += `<section class="day">${dayHead(k, list.length)}<ol class="evs">${list.map(card).join('')}</ol></section>`;
   });
   if (xm.length) {
     const RO = ['sb', 'pen', 'eb', 'sf'];
@@ -418,7 +425,7 @@ function todayBox() {
   const lbl = document.getElementById('todaylabel'), cnt = document.getElementById('todaycount'), btn = document.getElementById('todaybtn');
   lbl.textContent = `오늘 ${fmt(today)}`;
   if (n) { cnt.textContent = `오늘 열리는 곳 ${n}곳`; btn.hidden = false; }
-  else { cnt.textContent = UPDATES.length ? `다음은 ${fmt(UPDATES[0])}부터` : '새 소식은 월·수·목·금에'; btn.hidden = true; }
+  else { cnt.textContent = UPDATES.length ? `다음은 ${fmt(UPDATES[0])}부터` : '새 소식은 수·목·금·토에'; btn.hidden = true; }
   btn.addEventListener('click', () => { state.day = 'today'; render(); document.getElementById('list').scrollIntoView(); });
 }
 
@@ -449,7 +456,7 @@ if (MYMAPS_URL) { const m = document.getElementById('mymaps'); m.href = MYMAPS_U
 {
   const nXm = LIVE.filter(isLights).length;
   const nEv = LIVE.filter(e => !isAlways(e) && !isLights(e)).length, nCls = LIVE.filter(e => e.cat === 'class' || e.cat === 'store' || isReg(e)).length, nPl = LIVE.filter(isPlace).length, nPk = LIVE.filter(isPark).length;
-  document.getElementById('range').textContent = `지금부터 ${nEv}곳 · 클래스·크래프트 ${nCls}곳${nPk ? ` · 놀이터·공원 ${nPk}곳` : ''}${nPl ? ` · 상시 ${nPl}곳` : ''}${nXm ? ` · 🎄 조명 ${nXm}곳` : ''} · 월·수·목·금 업데이트`;
+  document.getElementById('range').textContent = `지금부터 ${nEv}곳 · 클래스·크래프트 ${nCls}곳${nPk ? ` · 놀이터·공원 ${nPk}곳` : ''}${nPl ? ` · 상시 ${nPl}곳` : ''}${nXm ? ` · 🎄 조명 ${nXm}곳` : ''} · 수·목·금·토 업데이트`;
   const xb = document.getElementById('xmbtn');
   if (nXm && xb) { xb.hidden = false; xb.addEventListener('click', ev => { ev.preventDefault(); state.cat = 'lights'; state.day = 'all'; render(); history.replaceState(null, '', '#lights'); document.getElementById('map').scrollIntoView(); }); }
 }
