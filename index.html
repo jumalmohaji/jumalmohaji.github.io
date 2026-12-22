@@ -18,10 +18,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <!--
   주말머하지 링크 페이지 v4 (2026-12-21 개편) · jm-shell-v4
-  이 파일은 '화면'만 담는다. 내용은 열 때마다 data/events.json(지금 볼 수 있는 곳)과 data/all_items.json(좌표)에서 읽는다.
-  → 자동 게시는 data/ 폴더만 올리면 되고, 이 index.html 은 덮어쓰지 않는다(덮어쓰면 옛 화면으로 돌아감).
+  원본은 PC  D:\주말머하지\05_자동화\lib\template_site.html  — build_page.py 가 이 파일을 그대로 index.html 로 내보낸다.
+  화면을 고칠 때는 그 파일을 고치고(표시 글 jm-shell-v4 는 남긴다) 평소처럼 빌드해 올린다. 저장소의 index.html 만 고치면 다음 빌드 때 덮인다.
+  이 파일은 '화면'만 담는다. 내용은 열 때마다 data/events.json(지금 볼 수 있는 곳, 좌표 포함)을 읽는다. 좌표가 없는 옛 데이터면 data/all_items.json 에서 찾는다.
   구조: 행사(끝나는 날이 있는 것 — 날짜 줄) · 갈 곳(상시 — 종류 칩) · 조명(시즌 탭, 끝나면 자동으로 사라짐)
-  선택 필드: kind(museum·zoo·park·indoor·trip·class·place) · featured(true면 맨 위 + '추천') · ad('제휴' 등 표시 글) · lat/lon(있으면 all_items.json 을 읽지 않음)
+  선택 필드: kind(museum·zoo·park·indoor·trip·class·place) · featured(true면 맨 위 + '추천') · ad('제휴' 등 표시 글)
   추천/제휴 칸과 스토어 링크는 data/site.json 으로 켠다. 점검용: 주소 끝에 ?today=2026-12-26
 -->
 <style>
@@ -309,9 +310,9 @@ mark { background: linear-gradient(transparent 48%, var(--hi) 48%, var(--hi) 96%
 <script>
 (() => {
 'use strict';
-/* 주말머하지 링크 페이지 v4 — 화면만 그리는 파일. 내용은 data/events.json 에서 읽는다(좌표는 data/all_items.json). */
+/* 주말머하지 링크 페이지 v4 — 화면만 그리는 파일. 내용은 data/events.json 에서 읽는다(좌표 lat·lon 포함, 없으면 data/all_items.json). */
 const DATA_URL = 'data/events.json';      // 지금 볼 수 있는 곳(자동 게시가 갱신)
-const GEO_URL = 'data/all_items.json';    // 좌표(lat·lon) — events.json 에 lat·lon 이 있으면 읽지 않음
+const GEO_URL = 'data/all_items.json';    // 좌표가 events.json 에 없을 때만 읽는 예비(옛 데이터용)
 const SITE_URL = 'data/site.json';        // 스토어 링크·추천/제휴 칸(없어도 됨)
 const INSTA = 'https://www.instagram.com/jumalmohaji.bay/';
 const REG = { sb: ['사우스베이', '#FFB938'], pen: ['페닌슐라', '#7CD992'], eb: ['이스트베이', '#8EB6FF'], sf: ['SF', '#FF9EC7'] };
