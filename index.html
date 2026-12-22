@@ -128,7 +128,7 @@ main { flex: 1; }
 .grp-h b { color: var(--hot); font-weight: 700; }
 .grp-h small { font: 500 12.5px/1.25 var(--ui); color: var(--mute); }
 .rows { list-style: none; border-top: 1px solid var(--line); }
-.row { display: grid; grid-template-columns: 54px minmax(0, 1fr); column-gap: 10px; padding: 14px 16px 13px; border-bottom: 1px solid var(--line); cursor: pointer; scroll-margin-top: 130px; }
+.row { display: grid; grid-template-columns: 54px minmax(0, 1fr); column-gap: 10px; padding: 14px 16px 13px; border-bottom: 1px solid var(--line); cursor: pointer; -webkit-tap-highlight-color: transparent; scroll-margin-top: 130px; }
 .row:active { background: #FFFBEE; }
 .row.flash { animation: flash 1.5s ease-out 1; }
 @keyframes flash { 0%, 25% { background: #FFF1B8; } 100% { background: transparent; } }
@@ -210,7 +210,7 @@ mark { background: linear-gradient(transparent 48%, var(--hi) 48%, var(--hi) 96%
 .fab svg { width: 18px; height: 18px; display: block; }
 
 /* ── 상세 시트 ── */
-.scrim { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 60; background: rgba(22, 24, 31, .5); opacity: 0; transition: opacity .18s ease; }
+.scrim { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 60; background: rgba(22, 24, 31, .5); opacity: 0; cursor: pointer; transition: opacity .18s ease; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 61; max-width: 640px; margin: 0 auto; background: #fff; border-radius: 18px 18px 0 0; max-height: 88vh; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 8px 18px calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateY(102%); transition: transform .24s cubic-bezier(.2, .8, .2, 1); }
 .sheet-on .scrim { opacity: 1; }
 .sheet-on .sheet { transform: none; }
