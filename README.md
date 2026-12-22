@@ -22,6 +22,10 @@ https://jumalmohaji.github.io — 인스타 @jumalmohaji.bay 프로필 링크 �
 
 ## 되살리기
 
-index.html 에 `jm-shell-v4` 글자가 없으면 옛 화면으로 덮인 것: `git log -S'jm-shell-v4' --oneline -- index.html` 로 마지막 v4 커밋을 찾아 `git checkout <커밋> -- index.html` 후 다시 올린다.
+index.html 에 `jm-shell-v4` 글자가 없으면 옛 화면으로 덮인 것이다. 그 글자가 들어 있는 가장 최근 커밋의 index.html 을 되살려 다시 올린다:
+
+```
+for c in $(git rev-list HEAD -- index.html); do git show $c:index.html | grep -q jm-shell-v4 && { git checkout $c -- index.html; break; }; done
+```
 
 PC 원본 데이터: `D:\주말머하지\05_자동화\링크페이지\모든정보.json` (`build_page.py` 가 `data/` 파일을 만든다)
