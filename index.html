@@ -263,6 +263,10 @@ mark { background: linear-gradient(transparent 48%, var(--hi) 48%, var(--hi) 96%
   .row.flash { animation: none; }
 }
 </style>
+<!-- 방문 통계(12/27): GoatCounter — 쿠키 없음, 개인정보 저장 없음. 처음 들어온 주소의 #바로가기까지 같이 센다(#weekend 등).
+     DM·릴스로 보낸 링크는 ?utm_source=igdm(인스타 DM)·thdm(Threads DM)·reel(릴스 캡션)·bio(프로필)로 출처를 구분한다. 대시보드: jumalmohaji.goatcounter.com -->
+<script>window.goatcounter = { path: function (p) { return p + (location.hash || ''); } };</script>
+<script data-goatcounter="https://jumalmohaji.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <div class="app" id="app">
@@ -321,6 +325,7 @@ const ANY = ['베이 지역', '#EFE7D6'];
 // 갈 곳 종류 — 데이터에 kind 를 적으면 그대로, 없으면 cat·이름으로 정함
 const KINDS = [['museum', '박물관·과학관'], ['zoo', '동물원·농장'], ['park', '놀이터·공원'], ['indoor', '실내 놀이'], ['trip', '근교 여행'], ['class', '정기 클래스'], ['place', '그 밖의 갈 곳']];
 const KIND_LABEL = Object.fromEntries(KINDS);
+const RAIN_KINDS = ['museum', 'indoor'];   // #rain = 비 오는 날 실내(박물관·과학관 + 실내 놀이)
 const WD = '일월화수목금토';
 const LONG_DAYS = 4;       // 날짜가 이보다 많으면 '기간 행사'
 const B_FOLD = 5;          // 기간 행사는 이만큼만 먼저 보임
@@ -414,7 +419,7 @@ const passType = e => !state.types.size || (state.types.has('library') && e.cat 
 const featFirst = (a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
 const dayItems = d => ALL.filter(e => isDated(e) && e.days.includes(d) && passRegion(e) && passFree(e) && passType(e));
 const ongoingItems = () => ALL.filter(e => isLong(e) && passRegion(e) && passFree(e) && passType(e)).sort((a, b) => featFirst(a, b) || a.end.localeCompare(b.end) || a.title.localeCompare(b.title, 'ko'));
-const placeItems = () => ALL.filter(e => isAlways(e) && passRegion(e) && passFree(e) && (state.kind === 'all' || e.kind === state.kind))
+const placeItems = () => ALL.filter(e => isAlways(e) && passRegion(e) && passFree(e) && (state.kind === 'all' || e.kind === state.kind || (state.kind === 'rain' && RAIN_KINDS.includes(e.kind))))
   .sort((a, b) => featFirst(a, b) || KINDS.findIndex(k => k[0] === a.kind) - KINDS.findIndex(k => k[0] === b.kind) || REG_ORDER.indexOf(a.region) - REG_ORDER.indexOf(b.region) || a.title.localeCompare(b.title, 'ko'));
 const lightItems = () => ALL.filter(e => isLights(e) && passRegion(e)).sort((a, b) => REG_ORDER.indexOf(a.region) - REG_ORDER.indexOf(b.region) || (a.no || 0) - (b.no || 0));
 
@@ -590,8 +595,8 @@ function renderSub() {
   } else if (state.tab === 'places') {
     const always = ALL.filter(isAlways);
     const kinds = KINDS.filter(([k]) => always.some(e => e.kind === k));
-    if (state.kind !== 'all' && !kinds.some(k => k[0] === state.kind)) state.kind = 'all';
-    sub.innerHTML = `<div class="chips" role="group" aria-label="종류">${[['all', '전체']].concat(kinds).map(([k, t]) => `<button type="button" class="chip" data-kind="${k}" aria-pressed="${state.kind === k}">${T(t)}<small class="t">${k === 'all' ? always.length : always.filter(e => e.kind === k).length}</small></button>`).join('')}</div>`;
+    if (state.kind !== 'all' && state.kind !== 'rain' && !kinds.some(k => k[0] === state.kind)) state.kind = 'all';
+    sub.innerHTML = `<div class="chips" role="group" aria-label="종류">${[['all', '전체']].concat(state.kind === 'rain' ? [['rain', '비 오는 날 실내']] : [], kinds).map(([k, t]) => `<button type="button" class="chip" data-kind="${k}" aria-pressed="${state.kind === k}">${T(t)}<small class="t">${k === 'all' ? always.length : k === 'rain' ? always.filter(e => RAIN_KINDS.includes(e.kind)).length : always.filter(e => e.kind === k).length}</small></button>`).join('')}</div>`;
   } else sub.innerHTML = '';
   sub.hidden = !sub.innerHTML;
 }
@@ -946,6 +951,31 @@ async function share(link, title) {
 }
 const pageUrl = hash => location.href.split('#')[0].split('?')[0] + (hash ? '#' + hash : '');
 
+/* ── 바로가기 묶음(12/27 · 댓글 DM·릴스 링크용) ──
+   #weekend(이번 주말 첫날) #sat #sun #today #tomorrow #YYYY-MM-DD · #free · #library #class · #museum #zoo #indoor #trip #rain(비 오는 날 실내) #parks
+   #places #events #map · 지역 #sb #pen #eb #sf(그 지역만, 저장 안 함) — '+'로 묶기. 예: #weekend+free, #weekend+free+sb, #rain+sb */
+const SC_DAY = { today: () => today, tomorrow: () => addDays(today, 1), weekend: () => (dow(today) === 0 ? today : addDays(today, 6 - dow(today))), sat: () => addDays(today, (13 - dow(today)) % 7), sun: () => addDays(today, (7 - dow(today)) % 7) };
+const SC_KIND = { museum: 'museum', zoo: 'zoo', indoor: 'indoor', trip: 'trip', rain: 'rain', park: 'park', parks: 'park' };
+const SC_WORD = ['free', 'library', 'class', 'map', 'places', 'always', 'events'];
+function applyShortcut(h) {
+  const toks = h.toLowerCase().split(/[+&,]/).map(t => t.trim()).filter(Boolean);
+  const isDate = t => /^\d{4}-\d{2}-\d{2}$/.test(t);
+  if (!toks.length || !toks.every(t => SC_DAY[t] || SC_KIND[t] || REG[t] || isDate(t) || SC_WORD.includes(t))) return false;
+  const regs = toks.filter(t => REG[t]);
+  if (regs.length) state.regions = new Set(regs);
+  for (const t of toks) {
+    if (SC_DAY[t]) { state.tab = 'events'; state.mode = 'day'; state.day = SC_DAY[t](); }
+    else if (isDate(t)) { state.tab = 'events'; if (t >= today && t <= addDays(today, 20)) { state.mode = 'day'; state.day = t; } }
+    else if (SC_KIND[t]) { state.tab = 'places'; state.kind = SC_KIND[t]; }
+    else if (t === 'places' || t === 'always') state.tab = 'places';
+    else if (t === 'events') state.tab = 'events';
+    else if (t === 'free') state.free = true;
+    else if (t === 'library' || t === 'class') { state.tab = 'events'; state.types.add(t); }
+    else if (t === 'map') state.map = true;
+  }
+  return true;
+}
+
 /* ── 주소(#…) ── */
 function applyHash() {
   const h = decodeURIComponent(location.hash.slice(1));
@@ -954,6 +984,7 @@ function applyHash() {
   if (h === 'map') { state.map = true; return; }
   if (h === 'places' || h === 'always') { state.tab = 'places'; return; }
   if (h === 'parks') { state.tab = 'places'; state.kind = 'park'; return; }
+  if (applyShortcut(h)) return;
   const e = /^[\w-]+$/.test(h) ? byId(h) : null;
   if (!e) return;
   if (isLights(e)) state.tab = 'lights'; else if (isAlways(e)) state.tab = 'places';
