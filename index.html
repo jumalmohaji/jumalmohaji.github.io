@@ -229,6 +229,8 @@ mark { background: linear-gradient(transparent 48%, var(--hi) 48%, var(--hi) 96%
 .sh-dl dd small { display: block; font: 500 13px/1.45 var(--ui); color: var(--mute); }
 .sh-dl dd a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); }
 .sh-note { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #FFF8DF; font: 500 14.5px/1.55 var(--ui); }
+.sh-map { display: block; margin-top: 14px; border: 1.5px solid var(--ink); border-radius: 14px; overflow: hidden; background: #FFFDF6; }
+.sh-map img { display: block; width: 100%; height: auto; }
 .sh-acts { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .btn { height: 48px; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--ink); background: #fff; font: 700 15px/1 var(--ui); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none; cursor: pointer; white-space: nowrap; }
 .btn svg { width: 18px; height: 18px; display: block; }
@@ -897,6 +899,7 @@ function sheetHtml(e) {
       <button type="button" class="icon-btn sh-x" data-close aria-label="닫기">${IC.x}</button></div>
     <h2 id="sh-t">${esc(e.title)}</h2>${e.en ? `<p class="sh-en">${esc(e.en)}</p>` : ''}
     ${e.line ? `<p class="sh-note">${esc(e.line)}</p>` : ''}
+    ${e.mapimg ? `<a class="sh-map" href="${href || site || '#'}" target="_blank" rel="noopener" aria-label="${esc(e.title)} 길찾기"><img src="${esc(e.mapimg)}" alt="${esc(e.title)} 가는 길 지도" width="680" height="440" loading="lazy"></a>` : ''}
     <dl class="sh-dl">${rows.join('')}</dl>
     <div class="sh-acts">${acts.join('')}</div>
     <p class="sh-fine">일정·요금·자리는 바뀔 수 있어요. 가기 전에 공식 페이지를 확인하세요.</p>`;
